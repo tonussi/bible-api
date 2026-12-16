@@ -1,4 +1,7 @@
-const { Worker, Queue, QueueEvents } = require('bullmq')
+const useMemoryQueue = process.env.QUEUE_DRIVER === 'memory'
+const { Worker, Queue, QueueEvents } = useMemoryQueue
+  ? require('./lib/MemoryQueue')
+  : require('bullmq')
 const { segments: handleSegments } = require('./CommandHandlers')
 const ComputeStatisticsWorker = require('./ComputeStatistics')
 const proxyLogger = require('./Logging')
@@ -62,6 +65,7 @@ const addComputeStatisticsJob = async (data, options = {}) => {
 }
 
 module.exports = {
+  useMemoryQueue,
   addSegmentsJob,
   segmentsQueue,
   segmentsQueueEvents,

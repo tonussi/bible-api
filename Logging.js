@@ -2,6 +2,8 @@ const winston = require('winston')
 const path = require('path')
 const DailyRotateFile = require('winston-daily-rotate-file')
 
+const LOG_DIR = process.env.LOG_DIR || './logs'
+
 const { combine, timestamp, printf, json, colorize } = winston.format
 
 const myCustomLevels = {
@@ -29,15 +31,15 @@ const logger = winston.createLogger({
   ),
   transports: [
     new winston.transports.File({
-      filename: './logs/error.log',
+      filename: path.join(LOG_DIR, 'error.log'),
       level: 'error',
     }),
     new winston.transports.File({
-      filename: './logs/combined.log',
+      filename: path.join(LOG_DIR, 'combined.log'),
       level: 'info',
     }),
     new winston.transports.File({
-      filename: './logs/debug.log',
+      filename: path.join(LOG_DIR, 'debug.log'),
       level: 'debug',
     }),
   ],
@@ -66,14 +68,14 @@ function getDynamicLogger(name, rotate = false) {
 
   const fileTransport = rotate
     ? new DailyRotateFile({
-        filename: path.join('./logs', `${name}-%DATE%.log`),
+        filename: path.join(LOG_DIR, `${name}-%DATE%.log`),
         datePattern: 'YYYY-MM-DD-HH',
         frequency: '5h',
         maxFiles: '30d',
         format: combine(timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }), json()),
       })
     : new winston.transports.File({
-        filename: path.join('./logs', `${name}.log`),
+        filename: path.join(LOG_DIR, `${name}.log`),
         format: combine(timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }), json()),
       })
 
