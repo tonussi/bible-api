@@ -3,7 +3,7 @@ const Database = require('better-sqlite3')
 const path = require('path')
 const Token = require('./Token')
 
-const dbPath = path.resolve(__dirname, 'users.db')
+const dbPath = process.env.USERS_DB_PATH || path.resolve(__dirname, 'users.db')
 const db = new Database(dbPath)
 
 // Initialize users table

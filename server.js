@@ -13,6 +13,7 @@ const { createBullBoard } = require('@bull-board/api')
 const { BullMQAdapter } = require('@bull-board/api/bullMQAdapter')
 const { ExpressAdapter } = require('@bull-board/express')
 const {
+  useMemoryQueue,
   segmentsQueue,
   computeStatisticsQueue,
   segmentsQueueEvents,
@@ -80,19 +81,21 @@ if (fs.existsSync(swaggerFile)) {
   console.warn('Swagger file not found. Run "node swagger.js" first.')
 }
 
-// BullMQ Dashboard
-const serverAdapter = new ExpressAdapter()
-serverAdapter.setBasePath('/admin/queues')
+// BullMQ Dashboard (needs real BullMQ queues, so not available with QUEUE_DRIVER=memory)
+if (!useMemoryQueue) {
+  const serverAdapter = new ExpressAdapter()
+  serverAdapter.setBasePath('/admin/queues')
 
-createBullBoard({
-  queues: [
-    new BullMQAdapter(segmentsQueue),
-    new BullMQAdapter(computeStatisticsQueue),
-  ],
-  serverAdapter: serverAdapter,
-})
+  createBullBoard({
+    queues: [
+      new BullMQAdapter(segmentsQueue),
+      new BullMQAdapter(computeStatisticsQueue),
+    ],
+    serverAdapter: serverAdapter,
+  })
 
-app.use('/admin/queues', serverAdapter.getRouter())
+  app.use('/admin/queues', serverAdapter.getRouter())
+}
 
 app.post('/api/auth/register', async (req, res) => {
   /*
@@ -258,7 +261,9 @@ app.post('/api/compute-statistics', authenticateToken, async (req, res) => {
   }
 })
 
-server.listen(port, () => {
+const host = process.env.HOST
+
+server.listen(port, host, () => {
   console.log(`Server is running on http://localhost:${port}`)
   console.log(`Swagger docs available at http://localhost:${port}/api-docs`)
   console.log(
