@@ -20,6 +20,9 @@ if (!process.env.JWT_SECRET) {
   process.env.JWT_SECRET = fs.readFileSync(secretFile, 'utf8').trim()
 }
 
+// Single local user on a loopback-only API: a daily re-login adds nothing. (Default is 24h.)
+process.env.JWT_EXPIRATION = process.env.JWT_EXPIRATION || '3650d'
+
 // The swagger file is looked up relative to the working directory.
 process.chdir(__dirname)
 

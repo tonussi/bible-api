@@ -266,7 +266,9 @@ const host = process.env.HOST
 server.listen(port, host, () => {
   console.log(`Server is running on http://localhost:${port}`)
   console.log(`Swagger docs available at http://localhost:${port}/api-docs`)
-  console.log(
-    `BullMQ dashboard available at http://localhost:${port}/admin/queues`
-  )
+  if (!useMemoryQueue) {
+    console.log(
+      `BullMQ dashboard available at http://localhost:${port}/admin/queues`
+    )
+  }
 })
